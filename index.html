@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>QuizHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Cairo',sans-serif}
+body{
+  margin:0;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  direction:rtl;
+  transition:0.4s;
+}
+.dark{
+  background:linear-gradient(135deg,#141E30,#243B55);
+}
+.app{
+  background:#fff;
+  width:400px;
+  padding:25px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,0.3);
+  animation:fade 1s;
+}
+.dark .app{background:#1f2937;color:#fff}
+h1{margin:0;color:#5a3df0}
+.stats{
+  display:flex;
+  justify-content:space-between;
+  margin:10px 0;
+  font-size:14px;
+}
+select,button{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  margin-top:10px;
+  font-size:15px;
+  cursor:pointer;
+}
+select{background:#eee}
+.question{
+  font-size:20px;
+  margin:20px 0;
+  min-height:60px;
+}
+.answer{
+  display:none;
+  background:#eef2ff;
+  padding:12px;
+  border-radius:10px;
+}
+.dark .answer{background:#374151}
+.btn-main{background:#5a3df0;color:#fff}
+.btn-sec{background:#e0e7ff}
+.toggle{
+  margin-top:10px;
+  font-size:13px;
+  cursor:pointer;
+}
+@keyframes fade{
+  from{opacity:0;transform:scale(0.9)}
+  to{opacity:1;transform:scale(1)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1>QuizHub</h1>
+
+  <div class="stats">
+    <div>🏆 النقاط: <span id="score">0</span></div>
+    <div>⏱️ <span id="time">10</span>s</div>
+  </div>
+
+  <select id="category">
+    <option value="all">كل الأقسام</option>
+    <option value="general">عامة</option>
+    <option value="religion">دينية</option>
+    <option value="fun">ترفيهية</option>
+  </select>
+
+  <div class="question" id="question">اضغط ابدأ 👇</div>
+  <div class="answer" id="answer"></div>
+
+  <button class="btn-main" onclick="newQuestion()">🎯 ابدأ سؤال</button>
+  <button class="btn-sec" onclick="showAnswer()">👀 إظهار الجواب</button>
+
+  <div class="toggle" onclick="toggleDark()">🌙 وضع ليلي</div>
+</div>
+
+<script>
+let score=localStorage.getItem("score")||0;
+document.getElementById("score").innerText=score;
+
+const questions=[
+{q:"كم عدد قارات العالم؟",a:"سبع قارات",c:"general"},
+{q:"ما عاصمة السعودية؟",a:"الرياض",c:"general"},
+{q:"كم عدد الصلوات المفروضة؟",a:"خمس صلوات",c:"religion"},
+{q:"في أي شهر نصوم رمضان؟",a:"شهر رمضان",c:"religion"},
+{q:"ما الكوكب الأحمر؟",a:"المريخ",c:"fun"},
+{q:"كم عدد ألوان قوس قزح؟",a:"سبعة ألوان",c:"fun"}
+];
+
+let current=null;
+let timer;
+let timeLeft=10;
+
+function newQuestion(){
+  clearInterval(timer);
+  timeLeft=10;
+  document.getElementById("time").innerText=timeLeft;
+
+  const cat=document.getElementById("category").value;
+  const filtered=cat==="all"?questions:questions.filter(q=>q.c===cat);
+  current=filtered[Math.floor(Math.random()*filtered.length)];
+
+  document.getElementById("question").innerText=current.q;
+  document.getElementById("answer").style.display="none";
+  document.getElementById("answer").innerText=current.a;
+
+  timer=setInterval(()=>{
+    timeLeft--;
+    document.getElementById("time").innerText=timeLeft;
+    if(timeLeft===0){
+      clearInterval(timer);
+      alert("⏱️ انتهى الوقت!");
+    }
+  },1000);
+}
+
+function showAnswer(){
+  if(current){
+    document.getElementById("answer").style.display="block";
+    score++;
+    localStorage.setItem("score",score);
+    document.getElementById("score").innerText=score;
+  }
+}
+
+function toggleDark(){
+  document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
